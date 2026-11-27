@@ -59,13 +59,13 @@ type ApiProductSpec struct {
 	// contactEmail is the email address to surface in the frontend portal for questions
 	// about this API product.
 	//
-	// The Pattern below is based on the
-	// [WHATWG HTML5 `<input type=email>` validation regex](https://html.spec.whatwg.org/multipage/input.html#valid-e-mail-address),
-	// with three deliberate deviations: the backtick is omitted from the local part so the
-	// pattern can be backtick-delimited here; the domain-label group uses + instead of * to
-	// require a dotted domain (e.g. user@host alone is rejected); and the local part is a
-	// dot-atom (dot-separated, no leading/trailing/consecutive dots) so admission matches
-	// the stricter mail.ParseAddress check the backend applies before surfacing the value.
+	// The Pattern below is based on the WHATWG HTML5 <input type=email> validation regex
+	// (https://html.spec.whatwg.org/multipage/input.html#valid-e-mail-address), with three
+	// deliberate deviations: the backtick is omitted from the local part so the pattern can
+	// be backtick-delimited here; the domain-label group uses + instead of * to require a
+	// dotted domain (e.g. user@host alone is rejected); and the local part is a dot-atom
+	// (dot-separated, no leading/trailing/consecutive dots) so admission matches the
+	// stricter mail.ParseAddress check the backend applies before surfacing the value.
 	// +kubebuilder:validation:MaxLength=256
 	// +kubebuilder:validation:Pattern=`^[a-zA-Z0-9!#$%&'*+/=?^_{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$`
 	// +optional
@@ -160,12 +160,10 @@ type ApiDocSelector struct {
 // OpenAPIMetadata is the metadata for the OpenAPI specification for a given API product version.
 // When configured, at least one field should be set.
 // All fields except contact are surfaced as top-level fields on the API product version
-// response (description as "documentation"). The info object of the OpenAPI schema returned
-// in apiSpec is built from these fields and replaces the source ApiDocs' info: title,
-// description, and termsOfService map to info.title, info.description, and
-// info.termsOfService; contact maps to info.contact.email, info.contact.url, or
-// info.contact.name; and license maps to info.license.name. info.title defaults to the
-// ApiProduct's displayName, then its id, and info.version is the version name.
+// response (description as "documentation"). All fields are also merged into the info object
+// of the stitched OpenAPI schema returned in apiSpec: title, description, and termsOfService
+// map to info.title, info.description, and info.termsOfService; contact maps to
+// info.contact.url; and license maps to info.license.name.
 type OpenAPIMetadata struct {
 	// title is the title of the OpenAPI specification for this API.
 	// +kubebuilder:validation:MinLength=1
