@@ -116,6 +116,10 @@ const (
 	// EnterpriseKgatewayParametersReasonAccepted is the Accepted condition's
 	// reason when the parameters are usable by this control plane.
 	EnterpriseKgatewayParametersReasonAccepted = "Accepted"
+
+	// EnterpriseKgatewayParametersReasonInvalid is the Accepted condition's
+	// reason when this control plane rejects the parameters.
+	EnterpriseKgatewayParametersReasonInvalid = "Invalid"
 )
 
 // EnterpriseKgatewayParametersStatus reports whether this control plane
@@ -283,7 +287,7 @@ type ContainerConfiguration struct {
 	SecurityContext *corev1.SecurityContext `json:"securityContext,omitempty"`
 }
 
-// RateLimiterConfiguration configures the RateLimit server deployment.
+// RateLimiterConfiguration configures the RateLimit server deployment and how gateways call it.
 type RateLimiterConfiguration struct {
 	DeploymentConfiguration `json:",inline"`
 	GoRuntimeConfiguration  `json:",inline"`
@@ -302,9 +306,14 @@ type RateLimiterConfiguration struct {
 	//
 	// +optional
 	ServiceAccountName *string `json:"serviceAccountName,omitempty"`
+
+	// Provider configures how the gateways of the GatewayClass call the RateLimit server.
+	//
+	// +optional
+	Provider *RateLimitProviderSettings `json:"provider,omitempty"`
 }
 
-// ExtAuthConfiguration configures the ExtAuth server deployment.
+// ExtAuthConfiguration configures the ExtAuth server deployment and how gateways call it.
 type ExtAuthConfiguration struct {
 	DeploymentConfiguration `json:",inline"`
 	GoRuntimeConfiguration  `json:",inline"`
@@ -324,6 +333,11 @@ type ExtAuthConfiguration struct {
 	//
 	// +optional
 	ServiceAccountName *string `json:"serviceAccountName,omitempty"`
+
+	// Provider configures how the gateways of the GatewayClass call the ExtAuth server.
+	//
+	// +optional
+	Provider *ExtAuthProviderSettings `json:"provider,omitempty"`
 }
 
 // RedisClientConfig is a reusable Redis connection configuration structure
@@ -560,6 +574,10 @@ type WAFConfiguration struct {
 	// +kubebuilder:validation:Minimum=1
 	// +optional
 	MaxRecvMessageBytes *int64 `json:"maxRecvMessageBytes,omitempty"`
+
+	// Provider configures how the gateways of the GatewayClass call WAF servers.
+	// +optional
+	Provider *WAFProviderSettings `json:"provider,omitempty"`
 }
 
 type WAFLogLevel string
